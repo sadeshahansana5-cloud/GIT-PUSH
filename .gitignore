@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local backups
+*.pre_*
+*.backup
+*.backup*
+*.bak
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Temporary files
+*.tmp
+*.log
+.DS_Store

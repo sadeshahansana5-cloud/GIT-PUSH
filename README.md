@@ -11,7 +11,7 @@
 
 **GitHub File Uploader for Termux**
 
-[![Version](https://img.shields.io/badge/version-2.0.0-brightgreen?style=flat-square)](https://github.com/sadeshahansana5-cloud/GIT-PUSH)
+[![Version](https://img.shields.io/badge/version-2.1.1-brightgreen?style=flat-square)](https://github.com/sadeshahansana5-cloud/GIT-PUSH)
 [![Platform](https://img.shields.io/badge/platform-Termux%20%7C%20Android-orange?style=flat-square)](https://github.com/sadeshahansana5-cloud/GIT-PUSH)
 [![Language](https://img.shields.io/badge/language-Python%203-blue?style=flat-square)](https://github.com/sadeshahansana5-cloud/GIT-PUSH)
 [![License](https://img.shields.io/badge/license-Not%20specified-red?style=flat-square)](https://github.com/sadeshahansana5-cloud/GIT-PUSH)
@@ -257,7 +257,7 @@ The original GitHub File Uploader project that inspired this edition.
 
 ### SADESHA EDITION
 
-# GIT-PUSH v2.0.0
+# GIT-PUSH v2.1.1
 
 **A New Generation of GitHub File Uploading**
 

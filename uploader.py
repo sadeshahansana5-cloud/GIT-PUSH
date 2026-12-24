@@ -6,7 +6,7 @@
 import os, sys, zipfile, tempfile, shutil
 from github_api import upload_file, get_file_sha
 from utils      import print_success, print_error, print_info, print_warn, \
-                       step_progress, progress_bar, confirm
+                       step_progress, progress_bar, confirm, animated_dots
 from watermark  import add_watermark
 from git_engine import push_directory
 
@@ -46,7 +46,7 @@ def upload_single_file(token, owner, repo, local_path, repo_path, commit_msg):
 
 
 def upload_folder(token, owner, repo, local_folder, repo_prefix, commit_msg):
-    print_info("Preparing Git bulk upload...")
+    animated_dots("Preparing Git bulk upload", duration=2)
 
     total = 0
     for root, dirs, files in os.walk(local_folder, followlinks=False):

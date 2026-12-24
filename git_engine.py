@@ -153,14 +153,36 @@ def push_directory(token, owner, repo, source, repo_prefix, commit_msg):
         if commit.returncode != 0:
             return False, 0, commit.stderr.strip() or "Git commit failed."
 
-        push = run([
-            "git", "-c", "credential.helper=",
-            "-C", checkout, "push", "origin",
-            f"HEAD:refs/heads/{branch_name}"
-        ])
+        push = None
+        for attempt in range(1, 4):
+            push = run([
+                "git",
+                "-c", "http.version=HTTP/1.1",
+                "-c", "http.postBuffer=524288000",
+                "-c", "credential.helper=",
+                "-C", checkout, "push", "origin",
+                f"HEAD:refs/heads/{branch_name}"
+            ])
 
-        if push.returncode != 0:
-            return False, 0, push.stderr.strip() or "Git push failed."
+            if push.returncode == 0:
+                break
+
+            error = (push.stderr or "").lower()
+            retryable = any(term in error for term in (
+                "http 408", "http 500", "http 502", "http 503",
+                "http 504", "timed out", "timeout",
+                "unexpected disconnect", "connection reset",
+                "remote end hung up"
+            ))
+
+            if not retryable or attempt == 3:
+                return False, 0, push.stderr.strip() or "Git push failed."
+
+            import time
+            time.sleep(attempt * 5)
+
+        if push is None or push.returncode != 0:
+            return False, 0, "Git push failed after retries."
 
         return True, len(files), "Upload completed successfully."
 

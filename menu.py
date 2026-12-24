@@ -3,14 +3,14 @@
 #  Maintainer: Sadesha Hansana
 # ─────────────────────────────────────────
 
-import os, sys, time
+import os, sys, time, unicodedata, shutil, textwrap
 from config      import TOKEN_FILE
 from github_api  import validate_token, get_repos, create_repo
 from uploader    import upload_single_file, upload_folder, upload_zip
 from auth        import load_token, save_token, delete_token
 from utils       import (clear, print_success, print_error, print_info,
                           print_warn, separator, prompt, pause,
-                          progress_bar, animated_dots)
+                          progress_bar, animated_dots, ICON)
 from banner      import show_banner
 
 G   = "\033[92m"
@@ -20,6 +20,8 @@ W   = "\033[97m"
 B   = "\033[1m"
 DIM = "\033[2m"
 RST = "\033[0m"
+CY  = "\033[38;5;51m"
+P   = "\033[38;5;141m"
 
 
 # ── Repo selector ──────────────────────────────────────────────────────────────
@@ -27,40 +29,183 @@ RST = "\033[0m"
 def select_repo(token):
     animated_dots("Loading repositories", duration=2)
     repos = get_repos(token)
+
     if not repos:
         print_error("No repositories found.")
         return None
 
-    print()
-    separator()
-    print(f"  {G}{B}  Your Repositories:{RST}\n")
-    for i, r in enumerate(repos, 1):
-        vis = "private" if r.get("private") else "public"
-        print(f"  {O}{B}[{i:2d}]{RST}  {W}{r['full_name']}{RST}  {DIM}({vis}){RST}")
-    separator()
+    terminal = shutil.get_terminal_size((48, 24)).columns
+    width = max(30, min(48, terminal - 4))
+    inner = width - 2
 
-    choice = prompt(f"Select repo [1-{len(repos)}]", example="1")
+    def border(left="├", right="┤"):
+        print(f"  {O}{B}{left}{'─' * inner}{right}{RST}")
+
+    def display_width(value):
+        total = 0
+        for char in value:
+            category = unicodedata.category(char)
+
+            if category in ("Mn", "Me", "Cf", "Cc"):
+                continue
+
+            if category == "Co":
+                total += 1
+            elif unicodedata.east_asian_width(char) in ("W", "F"):
+                total += 2
+            else:
+                total += 1
+
+        return total
+
+    def row(styled, plain):
+        used = display_width(plain)
+        padding = max(0, inner - used)
+
+        print(
+            f"  {O}{B}│{RST}"
+            f"{styled}"
+            f"{' ' * padding}"
+            f"{O}{B}│{RST}"
+        )
+    print()
+    border("╭", "╮")
+    row(
+        f"  {W}{B}󰊤 YOUR REPOSITORIES{RST}",
+        "  󰊤 YOUR REPOSITORIES"
+    )
+    row(
+        f"  {DIM}Total repositories:{RST} {CY}{B}{len(repos)}{RST}",
+        f"  Total repositories: {len(repos)}"
+    )
+    border()
+
+    def fit_name(value, max_width):
+        value = str(value)
+        if display_width(value) <= max_width:
+            return value
+
+        result = ""
+        used = 0
+        for char in value:
+            char_width = display_width(char)
+            if used + char_width > max_width - 1:
+                break
+            result += char
+            used += char_width
+
+        return result + "…"
+
+    for i, r in enumerate(repos, 1):
+        full_name = str(r.get("full_name", "Unknown")).split("/", 1)[-1]
+        prefix = f"  [{i:02d}] "
+
+        private = bool(r.get("private"))
+
+        if private:
+            status_plain = "󰌾 PRIVATE"
+            status_styled = f"{R}{B}󰌾 PRIVATE{RST}"
+        else:
+            status_plain = "󰖟 PUBLIC"
+            status_styled = f"{G}{B}󰖟 PUBLIC{RST}"
+
+        prefix_width = display_width(prefix)
+        status_width = display_width(status_plain)
+
+        name_width = max(
+            1,
+            inner - prefix_width - status_width - 2
+        )
+
+        short_name = fit_name(full_name, name_width)
+
+        plain = (
+            prefix + short_name
+            + " " * max(
+                1,
+                inner - prefix_width
+                - display_width(short_name)
+                - status_width
+            )
+            + status_plain
+        )
+
+        styled = (
+            f"{O}{B}{prefix}{RST}"
+            f"{W}{B}{short_name}{RST}"
+            + " " * max(
+                1,
+                inner - prefix_width
+                - display_width(short_name)
+                - status_width
+            )
+            + status_styled
+        )
+
+        row(styled, plain)
+
+
+    border("╰", "╯")
+    print()
+
+    choice = prompt(
+        f"Select repository [1-{len(repos)}]",
+        example="1"
+    )
+
     try:
         idx = int(choice) - 1
         if 0 <= idx < len(repos):
             owner, name = repos[idx]["full_name"].split("/", 1)
             return owner, name
-    except (ValueError, IndexError):
+    except (ValueError, IndexError, KeyError):
         pass
+
     print_error("Invalid selection.")
     return None
+
 
 
 # ── Menu header ────────────────────────────────────────────────────────────────
 
 def _menu_header(username):
-    print(f"\n  {O}{B}+{'=' * 44}+{RST}")
-    print(f"  {O}{B}|{G}        MAIN MENU  --  GIT-PUSH          {O}|{RST}")
-    print(f"  {O}{B}|{W}        Logged in as: {G}{username:<22}{O}|{RST}")
-    print(f"  {O}{B}+{'=' * 44}+{RST}\n")
+    width = 48
 
-def _option(num, label, desc):
-    print(f"  {O}{B}[{num}]{RST}  {G}{B}{label}{RST}")
+    def border(left, right):
+        print(f"  {O}{B}{left}{'─' * width}{right}{RST}")
+
+    def row(styled, plain):
+        padding = max(0, width - len(plain))
+        print(
+            f"  {O}{B}│{RST}"
+            f"{styled}{' ' * padding}"
+            f"{O}{B}│{RST}"
+        )
+
+    title_plain = "  ◆ MAIN MENU  —  GIT-PUSH"
+    title_styled = f"  {G}{B}◆ MAIN MENU{RST}  {W}—  GIT-PUSH{RST}"
+
+    prefix_plain = "  󰊤 Logged in as: "
+    safe_username = str(username)[:width - len(prefix_plain)]
+    user_plain = prefix_plain + safe_username
+    user_styled = (
+        f"  {W}󰊤{RST} {DIM}Logged in as:{RST} "
+        f"{CY}{B}{safe_username}{RST}"
+    )
+
+    print()
+    border("╭", "╮")
+    row(title_styled, title_plain)
+    row(user_styled, user_plain)
+    border("╰", "╯")
+    print()
+
+
+def _option(num, label, desc, icon="◆", color=G):
+    print(
+        f"  {O}{B}[{num}]{RST}  "
+        f"{color}{B}{icon}  {label}{RST}"
+    )
     print(f"        {DIM}{W}{desc}{RST}\n")
 
 
@@ -71,12 +216,12 @@ def show_menu(token, username):
         clear()
         show_banner()
         _menu_header(username)
-        _option("1", "Upload File",   "Upload a single file to a GitHub repo")
-        _option("2", "Upload Folder", "Upload all files inside a folder to a GitHub repo")
-        _option("3", "Upload ZIP",    "Extract a ZIP and upload all contents to a GitHub repo")
-        _option("4", "Create Repo",   "Create a new GitHub repository")
-        _option("5", "Settings",      "Manage your GitHub token")
-        _option("0", "Exit",          "Quit GIT-PUSH")
+        _option("1", "Upload File",   "Upload a single file to a GitHub repo", ICON["upload"], G)
+        _option("2", "Upload Folder", "Upload all files inside a folder to a GitHub repo", ICON["folder"], CY)
+        _option("3", "Upload ZIP",    "Extract a ZIP and upload all contents to a GitHub repo", ICON["file"], O)
+        _option("4", "Create Repo",   "Create a new GitHub repository", f"{W}{ICON["github"]}{RST}", P)
+        _option("5", "Settings",      "Manage your GitHub token", ICON["settings"], CY)
+        _option("0", "Exit",          "Quit GIT-PUSH", "⏻", R)
         separator()
 
         choice = prompt("Select option", color=G)
@@ -177,7 +322,7 @@ def _handle_upload_zip(token, username):
     if not commit_msg: commit_msg = "Upload ZIP contents via GIT-PUSH"
 
     print()
-    print_info("Extracting ZIP and uploading...")
+    animated_dots("Extracting ZIP and uploading", duration=2)
     print()
     ok, fail, total = upload_zip(token, owner, repo, zip_path, repo_prefix, commit_msg)
     print()

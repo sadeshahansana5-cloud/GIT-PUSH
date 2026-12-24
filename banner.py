@@ -1,19 +1,30 @@
 # ─────────────────────────────────────────
-#  GIT-PUSH — banner.py
-#  Dev: Md. Mainul Islam (CODEX-M41NUL)
+# GIT-PUSH — SADESHA EDITION
+# Neon Cyber Terminal Banner
 # ─────────────────────────────────────────
 
-from config import (TOOL_NAME, VERSION, DEV_NAME, DEV_BRAND, DEV_GITHUB,
-                    DEV_TELEGRAM, DEV_CHANNEL, DEV_GROUP, DEV_EMAIL,
-                    DEV_YOUTUBE, DEV_WHATSAPP, COPYRIGHT)
+import shutil
+import textwrap
 
-G   = "\033[92m"
-R   = "\033[91m"
+from config import (
+    TOOL_NAME, VERSION, DEV_NAME, DEV_BRAND, DEV_GITHUB,
+    DEV_TELEGRAM, DEV_CHANNEL, DEV_GROUP, DEV_EMAIL,
+    DEV_YOUTUBE, DEV_WHATSAPP, COPYRIGHT
+)
+
+# ── Neon Color Palette ─────────────────────
+
+G   = "\033[38;5;46m"
+R   = "\033[38;5;196m"
 O   = "\033[38;5;208m"
-W   = "\033[97m"
+W   = "\033[38;5;255m"
+CY  = "\033[38;5;51m"
+P   = "\033[38;5;141m"
 B   = "\033[1m"
 DIM = "\033[2m"
 RST = "\033[0m"
+
+# ── Logo ───────────────────────────────────
 
 ASCII_ART = f"""{G}{B}
   ██████╗ ██╗████████╗      ██████╗ ██╗   ██╗███████╗██╗  ██╗
@@ -21,81 +32,132 @@ ASCII_ART = f"""{G}{B}
  ██║  ███╗██║   ██║   █████╗██████╔╝██║   ██║███████╗███████║
  ██║   ██║██║   ██║   ╚════╝██╔═══╝ ██║   ██║╚════██║██╔══██║
  ╚██████╔╝██║   ██║         ██║     ╚██████╔╝███████║██║  ██║
-  ╚═════╝ ╚═╝   ╚═╝         ╚═╝      ╚═════╝ ╚══════╝╚═╝  ╚═╝{RST}"""
+  ╚═════╝ ╚═╝   ╚═╝         ╚═╝      ╚═════╝ ╚══════╝╚═╝  ╚═╝
+{RST}"""
 
-TITLE_ROW = f"{TOOL_NAME}  v{VERSION}  -  GitHub File Uploader"
+TITLE_ROW = f"{TOOL_NAME}  v{VERSION}  |  GITHUB UPLOADER"
 
 INFO_ROWS = [
-    ("Tool",      TOOL_NAME, G),
-    ("Version",   VERSION,   G),
-    ("Dev",       DEV_NAME,  O),
-    ("Brand",     DEV_BRAND, O),
+    ("TOOL", TOOL_NAME, G),
+    ("VERSION", VERSION, CY),
+    ("MAINTAINER", DEV_NAME, O),
+    ("BRAND", DEV_BRAND, P),
 ]
 
 LINK_ROWS = [
-    ("GitHub",   DEV_GITHUB,   G),
-    ("Telegram", DEV_TELEGRAM, O),
-    ("Channel",  DEV_CHANNEL,  O),
-    ("Group",    DEV_GROUP,    O),
-    ("YouTube",  DEV_YOUTUBE,  R),
-    ("WhatsApp", DEV_WHATSAPP, G),
-    ("Email",    DEV_EMAIL,    W),
+    ("GITHUB", DEV_GITHUB, G),
+    ("TELEGRAM", DEV_TELEGRAM, CY),
+    ("CHANNEL", DEV_CHANNEL, O),
+    ("GROUP", DEV_GROUP, O),
+    ("YOUTUBE", DEV_YOUTUBE, R),
+    ("WHATSAPP", DEV_WHATSAPP, G),
+    ("EMAIL", DEV_EMAIL, W),
 ]
 
 LINK_ROWS = [
-    row for row in LINK_ROWS
-    if len(row) >= 2 and str(row[1]).strip()
+    row for row in LINK_ROWS if str(row[1]).strip()
 ]
 
-ALL_ROWS = INFO_ROWS + LINK_ROWS
+# ── Terminal Layout ────────────────────────
+
+def _terminal_width():
+    return max(40, shutil.get_terminal_size((80, 24)).columns - 4)
+
 
 def _calc_width():
-    label_w = max(len(r[0]) for r in ALL_ROWS)
-    max_row = max(1 + label_w + 2 + len(r[1]) + 1 for r in ALL_ROWS)
-    title_w = len(TITLE_ROW) + 4
-    copy_w  = len(COPYRIGHT) + 4
-    return max(max_row, title_w, copy_w), label_w
+    label_w = max(
+        len(row[0]) for row in INFO_ROWS + LINK_ROWS
+    )
+
+    content = [
+        len(TITLE_ROW),
+        len(COPYRIGHT),
+    ]
+
+    for label, value, _ in INFO_ROWS + LINK_ROWS:
+        content.append(label_w + len(str(value)) + 4)
+
+    return min(
+        max(54, max(content) + 2),
+        _terminal_width()
+    ), label_w
+
+
+# ── Banner Box ─────────────────────────────
+
+def _info_box():
+    width, label_w = _calc_width()
+    inner = width - 2
+
+    def border(color=O):
+        print(f"  {color}{B}╭{'─' * inner}╮{RST}")
+
+    def bottom(color=O):
+        print(f"  {color}{B}╰{'─' * inner}╯{RST}")
+
+    def center(text, color=G):
+        text = str(text)
+        lines = textwrap.wrap(
+            text, width=inner - 4
+        ) or [""]
+
+        for line in lines:
+            left = (inner - len(line)) // 2
+            right = inner - len(line) - left
+
+            print(
+                f"  {O}{B}│{RST}"
+                f"{' ' * left}{color}{B}{line}{RST}"
+                f"{' ' * right}"
+                f"{O}{B}│{RST}"
+            )
+
+    def data(label, value, color):
+        available = max(10, inner - label_w - 6)
+
+        lines = textwrap.wrap(
+            str(value), width=available
+        ) or [""]
+
+        for index, line in enumerate(lines):
+            current_label = label if index == 0 else ""
+            prefix = (
+                f" {O}{B}{current_label:<{label_w}}{RST}"
+                f" {DIM}│{RST} "
+            )
+
+            used = len(current_label.ljust(label_w)) + 4 + len(line)
+            padding = max(0, inner - used)
+
+            print(
+                f"  {O}{B}│{RST}{prefix}"
+                f"{color}{line}{RST}"
+                f"{' ' * padding}"
+                f"{O}{B}│{RST}"
+            )
+
+    print()
+    border()
+    center(TITLE_ROW)
+    print(f"  {O}{B}├{'─' * inner}┤{RST}")
+
+    for label, value, color in INFO_ROWS:
+        data(label, value, color)
+
+    if LINK_ROWS:
+        print(f"  {O}{B}├{'─' * inner}┤{RST}")
+
+        for label, value, color in LINK_ROWS:
+            data(label, value, color)
+
+    print(f"  {O}{B}├{'─' * inner}┤{RST}")
+    center(COPYRIGHT, O)
+    bottom()
+    print()
+
+
+# ── Public Function ────────────────────────
 
 def show_banner():
     print(ASCII_ART)
     _info_box()
-
-def _info_box():
-    W_BOX, label_w = _calc_width()
-
-    def border(l, r):
-        return f"{O}{B}{l}{'-' * W_BOX}{r}{RST}"
-
-    def mid():
-        return f"{O}{B}+{'-' * W_BOX}+{RST}"
-
-    def center_row(text, tc=G):
-        vlen = len(text)
-        lpad = (W_BOX - vlen) // 2
-        rpad = W_BOX - vlen - lpad
-        return f"{O}{B}|{RST}{' ' * lpad}{tc}{B}{text}{RST}{' ' * rpad}{O}{B}|{RST}"
-
-    def data_row(label, value, lc=O, vc=W):
-        lbl_pad = label_w - len(label)
-        used    = 1 + label_w + 2 + len(value) + 1
-        rpad    = W_BOX - used
-        return (
-            f"{O}{B}|{RST}"
-            f" {lc}{B}{label}{RST}{' ' * lbl_pad}"
-            f"  {vc}{value}{RST}"
-            f"{' ' * max(rpad, 0)}"
-            f"{O}{B}|{RST}"
-        )
-
-    print(border("+", "+"))
-    print(center_row(TITLE_ROW))
-    print(mid())
-    for label, value, lc in INFO_ROWS:
-        print(data_row(label, value, lc=lc))
-    print(mid())
-    for label, value, lc in LINK_ROWS:
-        print(data_row(label, value, lc=lc))
-    print(mid())
-    print(center_row(COPYRIGHT, tc=O))
-    print(border("+", "+"))
-    print()

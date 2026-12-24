@@ -12,6 +12,7 @@ from banner  import show_banner
 from updater import check_and_update
 from auth    import login_screen
 from menu    import show_menu
+from diagnostics import run_diagnostics
 
 O   = "\033[38;5;208m"
 G   = "\033[92m"
@@ -24,6 +25,17 @@ def main():
     show_banner()
     separator(color=O)
     print_info("Initializing GIT-PUSH...")
+    print()
+
+    try:
+        run_diagnostics()
+    except KeyboardInterrupt:
+        print("\\nStartup check interrupted.")
+    except Exception as exc:
+        print(f"Startup diagnostics unavailable: {type(exc).__name__}")
+
+    print()
+    print_info("Checking for updates...")
     print()
 
     try:

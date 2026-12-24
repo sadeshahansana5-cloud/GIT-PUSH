@@ -7,7 +7,7 @@ from datetime import datetime
 import os
 
 TOOL_NAME       = "GIT-PUSH"
-VERSION         = "2.0.0"
+VERSION         = "2.1.1"
 GITHUB_USER     = "M41NUL"
 GITHUB_REPO     = "GIT-PUSH"
 

@@ -1,0 +1,11 @@
+Font: JetBrainsMonoNL NFM Bold
+Copyright: 2020 The JetBrains Mono Project Authors
+Original Font: https://github.com/JetBrains/JetBrainsMono
+Nerd Fonts: https://github.com/ryanoasis/nerd-fonts
+
+The patched font is distributed under SIL Open Font License 1.1.
+
+Nerd Fonts glyph sources and their respective licenses:
+https://github.com/ryanoasis/nerd-fonts/tree/master/src/glyphs
+License information:
+https://github.com/ryanoasis/nerd-fonts/blob/master/license-audit.md
